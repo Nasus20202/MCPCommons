@@ -28,7 +28,7 @@ Each MCP repo pins the packages by tag in `package.json`:
 ```
 
 pnpm resolves the tag to a commit and records it in `pnpm-lock.yaml`; a commit pin is reproducible and installs
-without a registry. Renovate updates the tag when a new one is pushed (see [Releasing](#releasing)).
+without a registry. Renovate bumps the specifier when a new tag is pushed.
 
 Tailwind does not scan `node_modules` by default, so a repo's `app.css` points at the shared components:
 
@@ -73,14 +73,8 @@ and overrides the accent palette if it is not emerald:
 
 ## Releasing
 
-Tags are `vX.Y.Z` on `main`. Pushing a tag is the version bump for every consumer:
-
-```sh
-git tag v0.2.0 && git push origin v0.2.0
-```
-
-Renovate opens a PR in each MCP repo that bumps the `#semver:^0.1.0` specifier to the new tag. The packages are
-source-only, so a consumer picks up a change with `pnpm install` after the PR merges.
+Every push to `main` that passes CI is tagged `1.<minor>.0` automatically, plus the moving `1.<minor>` and `1` tags.
+Renovate opens a PR in each MCP repo that bumps the `#semver:` specifier; workflows pin to `@1`.
 
 ## Development
 
