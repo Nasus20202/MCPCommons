@@ -84,6 +84,8 @@ export function clientDrivers(server: ClientServer): ClientDriver[] {
       HOME: run.home,
       ANTHROPIC_BASE_URL: run.modelUrl,
       ANTHROPIC_API_KEY: 'sk-ant-not-a-real-key',
+      // The CLI can auto-update mid-test, replacing the expected UI; keep the pinned version.
+      DISABLE_AUTOUPDATER: '1',
     }),
     // Claude Code signs in to MCP servers only from its terminal UI, which the script drives.
     login: {
