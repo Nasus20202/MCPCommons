@@ -12,6 +12,14 @@ export const annotationsOf = (tool: ToolDefinition) => ({
   openWorldHint: false,
 });
 
+/** Per-server tweaks to how a tool is registered. */
+export interface RegisterOptions {
+  /** The input schema a client sees, when it differs per caller (e.g. an argument the endpoint already fixes). */
+  inputFor?: (tool: ToolDefinition) => ToolDefinition['input'];
+  /** The annotations a client sees, when they differ per tool or server. */
+  annotationsFor?: (tool: ToolDefinition) => ReturnType<typeof annotationsOf>;
+}
+
 /** How the framework recognises a provider's errors, for the logs and for what the model is told. */
 export interface ToolErrors {
   /** A short, non-sensitive label for why a tool failed (e.g. the HTTP status), for the logs. */
@@ -26,14 +34,17 @@ export function registerTools<Client>(
   context: ToolContext<Client>,
   tools: ToolDefinition<Client>[],
   errors: ToolErrors,
+  options: RegisterOptions = {},
 ): void {
+  const inputFor = options.inputFor ?? ((tool: ToolDefinition<Client>) => tool.input);
+  const annotationsFor = options.annotationsFor ?? annotationsOf;
   for (const tool of tools) {
     server.registerTool(
       tool.name,
       {
         description: tool.description,
-        inputSchema: tool.input,
-        annotations: annotationsOf(tool),
+        inputSchema: inputFor(tool),
+        annotations: annotationsFor(tool),
       },
       (args) => runTool(tool, context, args, errors),
     );
