@@ -23,11 +23,11 @@ rename the package scope and the Worker name.
 ```json
 {
   "dependencies": {
-    "@mcp-commons/worker": "github:Nasus20202/MCPCommons#semver:^0.1.2&path:/packages/worker"
+    "@mcp-commons/worker": "github:Nasus20202/MCPCommons#semver:^1.16.0&path:/packages/worker"
   },
   "devDependencies": {
-    "@mcp-commons/e2e": "github:Nasus20202/MCPCommons#semver:^0.1.2&path:/packages/e2e",
-    "@mcp-commons/web": "github:Nasus20202/MCPCommons#semver:^0.1.2&path:/packages/web"
+    "@mcp-commons/e2e": "github:Nasus20202/MCPCommons#semver:^1.16.0&path:/packages/e2e",
+    "@mcp-commons/web": "github:Nasus20202/MCPCommons#semver:^1.16.0&path:/packages/web"
   }
 }
 ```

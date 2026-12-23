@@ -26,6 +26,10 @@ export interface WorkerOptions {
   env?: Record<string, string>;
   /** Bindings the provider's Worker needs in every test (e.g. `PG_API_URL`). */
   defaults?: Record<string, string>;
+  /** Extra service bindings on the main Worker (e.g. Workers AI in tests). */
+  serviceBindings?: Record<string, unknown>;
+  /** Additional Miniflare workers (e.g. a mock service worker targeted by `serviceBindings`). */
+  extraWorkers?: Record<string, unknown>[];
 }
 
 export interface RunningWorker {
@@ -65,9 +69,11 @@ export async function startWorker(options: WorkerOptions): Promise<RunningWorker
             ...options.defaults,
             ...options.env,
           },
-          outboundService: (request) => options.network.fetch(request),
+          outboundService: (request: Request) => options.network.fetch(request),
+          ...(options.serviceBindings && { serviceBindings: options.serviceBindings }),
         },
-      ],
+        ...(options.extraWorkers ?? []),
+      ] as never,
     }),
   );
   const origin = (await miniflare.ready).origin;

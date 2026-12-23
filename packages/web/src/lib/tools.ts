@@ -15,7 +15,7 @@ export interface ToolInfo {
   name: string;
   description: string;
   readOnly: boolean;
-  destructive: boolean;
+  destructive?: boolean;
   inputSchema: {
     properties?: Record<string, SchemaProperty>;
     required?: string[];
@@ -49,6 +49,21 @@ export function toolBadge(
 ): 'read-only' | 'sends' | 'deletes' {
   if (tool.readOnly) return 'read-only';
   return tool.destructive ? 'deletes' : 'sends';
+}
+
+/** How a tool's badge looks: its label and optional extra CSS class. */
+export interface ToolBadge {
+  text: string;
+  style?: string;
+}
+
+/** Default badge mapping: read-only, sends, or deletes. */
+export function defaultBadge(tool: Pick<ToolInfo, 'readOnly' | 'destructive'>): ToolBadge {
+  const kind = toolBadge(tool);
+  if (kind === 'read-only') return { text: 'read-only' };
+  return kind === 'deletes'
+    ? { text: 'deletes', style: 'badge-destructive' }
+    : { text: 'sends', style: 'badge-sends' };
 }
 
 /** The first sentence of a tool description, without code backticks, for the collapsed view. */

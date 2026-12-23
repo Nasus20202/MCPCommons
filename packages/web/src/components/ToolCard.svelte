@@ -1,9 +1,23 @@
 <script lang="ts">
-  import { codeSegments, summary, toolArguments, toolBadge, type ToolInfo } from '../lib/tools.ts';
+  import {
+    codeSegments,
+    defaultBadge,
+    summary,
+    toolArguments,
+    type ToolBadge,
+    type ToolInfo,
+  } from '../lib/tools.ts';
 
-  let { tool, open = $bindable(false) }: { tool: ToolInfo; open?: boolean } = $props();
+  interface Props {
+    tool: ToolInfo;
+    open?: boolean;
+    /** Customizes the badge text and style; defaults to `read-only` / `sends` / `deletes`. */
+    badgeOf?: (tool: ToolInfo) => ToolBadge;
+  }
+
+  let { tool, open = $bindable(false), badgeOf = defaultBadge }: Props = $props();
   const args = $derived(toolArguments(tool));
-  const badge = $derived(toolBadge(tool));
+  const badge = $derived(badgeOf(tool));
 </script>
 
 <details class="tool-row" bind:open>
@@ -11,13 +25,8 @@
     <span class="chevron" aria-hidden="true">▸</span>
     <h3 class="shrink-0 font-mono text-sm font-semibold">{tool.name}</h3>
     <span class="muted min-w-0 flex-1 truncate text-sm">{summary(tool.description)}</span>
-    <span
-      class={[
-        'badge hidden shrink-0 sm:inline',
-        { 'badge-sends': badge === 'sends', 'badge-destructive': badge === 'deletes' },
-      ]}
-    >
-      {badge}
+    <span class={['badge hidden shrink-0 sm:inline', badge.style]}>
+      {badge.text}
     </span>
   </summary>
   <div class="pb-3 pl-6">

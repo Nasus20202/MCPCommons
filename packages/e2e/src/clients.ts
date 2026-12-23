@@ -35,6 +35,8 @@ export interface ClientDriver {
   invoker: Invoker;
   /** Whether the client lists every tool up front (Code Mode clients show a part of them). */
   listsAllTools: boolean;
+  /** Whether image blocks in a tool result reach the model (Code Mode returns only what the script returns, as text). */
+  forwardsImages: boolean;
   args(run: ClientRun): string[];
   env(run: ClientRun): Record<string, string>;
   /** The command that signs the client in with OAuth, printing the authorization URL; absent when it cannot be scripted. */
@@ -69,6 +71,7 @@ export function clientDrivers(server: ClientServer): ClientDriver[] {
     command: 'claude',
     invoker: directTools(anthropic, `mcp__${name}__`, loadWithToolSearch(name)),
     listsAllTools: true,
+    forwardsImages: true,
     args: (run) => [
       '-p',
       PROMPT,
@@ -118,6 +121,7 @@ export function clientDrivers(server: ClientServer): ClientDriver[] {
     command: 'codex',
     invoker: directTools(responses, `mcp__${name}__`, () => undefined),
     listsAllTools: true,
+    forwardsImages: true,
     args: (run) => [
       'exec',
       '--skip-git-repo-check',
@@ -173,6 +177,7 @@ export function clientDrivers(server: ClientServer): ClientDriver[] {
     command: 'opencode',
     invoker: codeModeTools(chat, name),
     listsAllTools: false,
+    forwardsImages: false,
     args: () => ['run', '--standalone', '--auto', PROMPT],
     env: opencodeEnv,
     login: {

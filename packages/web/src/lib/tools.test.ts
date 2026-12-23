@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { codeSegments, summary, toolArguments, toolBadge, type ToolInfo } from './tools.ts';
+import { codeSegments, defaultBadge, summary, toolArguments, toolBadge, type ToolInfo } from './tools.ts';
 
 const tool = (overrides: Partial<ToolInfo> = {}): ToolInfo => ({
   name: 't',
@@ -40,6 +40,15 @@ describe('toolBadge', () => {
     expect(toolBadge({ readOnly: true, destructive: false })).toBe('read-only');
     expect(toolBadge({ readOnly: false, destructive: false })).toBe('sends');
     expect(toolBadge({ readOnly: false, destructive: true })).toBe('deletes');
+    expect(defaultBadge({ readOnly: true })).toEqual({ text: 'read-only' });
+    expect(defaultBadge({ readOnly: false, destructive: false })).toEqual({
+      text: 'sends',
+      style: 'badge-sends',
+    });
+    expect(defaultBadge({ readOnly: false, destructive: true })).toEqual({
+      text: 'deletes',
+      style: 'badge-destructive',
+    });
   });
 });
 
