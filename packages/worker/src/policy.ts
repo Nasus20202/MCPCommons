@@ -29,6 +29,8 @@ export interface ApiPolicyConfig {
   allowInsecureApis: boolean;
   /** What the API is called in error messages, e.g. `mPG` or `Moodle`. */
   label?: string;
+  /** The API lives at the host's root: a path in the URL is a mistake (ntfy, whose API is `/v1/...`). */
+  originOnly?: boolean;
 }
 
 /**
@@ -38,6 +40,7 @@ export interface ApiPolicyConfig {
 export class ApiPolicy {
   readonly defaultUrl: string;
   readonly #label: string;
+  readonly #originOnly: boolean;
   readonly #allowedHosts: ReadonlySet<string>;
   readonly #allowAny: boolean;
   readonly #insecure: boolean;
@@ -45,6 +48,7 @@ export class ApiPolicy {
   constructor(config: ApiPolicyConfig) {
     this.defaultUrl = normalizeApiUrl(config.apiUrl);
     this.#label = config.label ?? 'API';
+    this.#originOnly = config.originOnly ?? false;
     this.#insecure = config.allowInsecureApis;
     this.#allowAny = config.allowedHosts.includes(ANY_HOST);
     const hosts = config.allowedHosts.filter((h) => h !== ANY_HOST);
@@ -70,10 +74,13 @@ export class ApiPolicy {
     if (!(this.#insecure || isPublicHostname(url.hostname))) {
       throw new ApiNotAllowedError(`The ${this.#label} URL must be a public hostname`);
     }
+    if (this.#originOnly && url.pathname !== '/') {
+      throw new ApiNotAllowedError(`The ${this.#label} URL must be just the address, like https://host`);
+    }
     if (!(this.#allowAny || this.#allowedHosts.has(url.hostname.toLowerCase()))) {
       throw new ApiNotAllowedError(`This ${this.#label} is not allowed on this server`);
     }
-    return normalizeApiUrl(url.toString());
+    return this.#originOnly ? url.origin : normalizeApiUrl(url.toString());
   }
 
   /** The API for a request: the caller's choice if given (and allowed), else the default. */
