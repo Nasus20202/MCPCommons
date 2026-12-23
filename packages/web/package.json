@@ -1,0 +1,38 @@
+{
+  "name": "@mcp-commons/web",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Shared Svelte shell for the MCP setup pages: components, styling and config snippets.",
+  "exports": {
+    "./app.css": "./src/app.css",
+    "./components/CopyButton.svelte": "./src/components/CopyButton.svelte",
+    "./components/ExampleList.svelte": "./src/components/ExampleList.svelte",
+    "./components/Step.svelte": "./src/components/Step.svelte",
+    "./components/ToolCard.svelte": "./src/components/ToolCard.svelte",
+    "./components/ToolList.svelte": "./src/components/ToolList.svelte",
+    "./components/PageLayout.svelte": "./src/components/PageLayout.svelte",
+    "./components/AgentSetup.svelte": "./src/components/AgentSetup.svelte",
+    "./components/ConnectStep.svelte": "./src/components/ConnectStep.svelte",
+    "./components/TokenStep.svelte": "./src/components/TokenStep.svelte",
+    "./components/Tabs.svelte": "./src/components/Tabs.svelte",
+    "./lib/constants.ts": "./src/lib/constants.ts",
+    "./lib/consent.ts": "./src/lib/consent.ts",
+    "./lib/route.ts": "./src/lib/route.ts",
+    "./lib/router.svelte.ts": "./src/lib/router.svelte.ts",
+    "./lib/snippets.ts": "./src/lib/snippets.ts",
+    "./lib/tools.ts": "./src/lib/tools.ts",
+    "./lib/types/tools.ts": "./src/lib/types/tools.ts"
+  },
+  "scripts": {
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0"
+  },
+  "devDependencies": {
+    "@tsconfig/svelte": "5.0.9",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.1",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
+  }
+}

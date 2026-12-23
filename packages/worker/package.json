@@ -1,0 +1,38 @@
+{
+  "name": "@mcp-commons/worker",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Shared plumbing for stateless Cloudflare Workers MCP servers: logger, HTTP middleware, OAuth sealing, tool registry.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./logger": "./src/logger.ts",
+    "./config": "./src/config.ts",
+    "./policy": "./src/policy.ts",
+    "./http/body-limit": "./src/http/body-limit.ts",
+    "./http/client-info": "./src/http/client-info.ts",
+    "./http/context": "./src/http/context.ts",
+    "./http/errors": "./src/http/errors.ts",
+    "./http/request-logger": "./src/http/request-logger.ts",
+    "./oauth/encoding": "./src/oauth/encoding.ts",
+    "./oauth/sealer": "./src/oauth/sealer.ts",
+    "./oauth/types": "./src/oauth/types.ts",
+    "./tools/catalog": "./src/tools/catalog.ts",
+    "./tools/define": "./src/tools/define.ts",
+    "./tools/register": "./src/tools/register.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "hono": "5.0.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "@types/node": "26.6.12",
+    "hono": "5.0.3",
+    "zod": "4.6.7"
+  }
+}

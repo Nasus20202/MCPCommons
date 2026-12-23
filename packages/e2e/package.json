@@ -1,0 +1,34 @@
+{
+  "name": "@mcp-commons/e2e",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Shared e2e harness for the MCP servers: workerd runner, MCP client, fake model, coding-agent drivers, browser stack.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./build": "./src/build.ts",
+    "./worker": "./src/worker.ts",
+    "./mcp": "./src/mcp.ts",
+    "./expected": "./src/expected.ts",
+    "./global-setup": "./src/global-setup.ts",
+    "./browser": "./src/browser.ts",
+    "./browser-fixtures": "./src/browser-fixtures.ts",
+    "./clients": "./src/clients.ts",
+    "./invoker": "./src/invoker.ts",
+    "./oauth": "./src/oauth.ts",
+    "./claude-login.py": "./src/claude-login.py"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@playwright/test": "1.66.1",
+    "miniflare": "5.20261216.0",
+    "vitest": "5.1.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "miniflare": "5.20261216.0",
+    "vitest": "5.1.2"
+  }
+}

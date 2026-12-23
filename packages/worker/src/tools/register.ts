@@ -1,0 +1,76 @@
+import type { McpServer } from '@modelcontextprotocol/server';
+
+import type { ToolContent, ToolContext, ToolDefinition } from './define.ts';
+
+/** A tool call slower than this is logged as a warning. */
+const SLOW_MS = 5000;
+
+export const annotationsOf = (tool: ToolDefinition) => ({
+  readOnlyHint: tool.kind.readOnly,
+  destructiveHint: tool.kind.destructive,
+  idempotentHint: tool.kind.idempotent,
+  openWorldHint: false,
+});
+
+/** How the framework recognises a provider's errors, for the logs and for what the model is told. */
+export interface ToolErrors {
+  /** A short, non-sensitive label for why a tool failed (e.g. the HTTP status), for the logs. */
+  kind(error: unknown): string;
+  /** Whether the error's message is safe and useful to show to the model. */
+  isReportable(error: unknown): error is Error;
+}
+
+/** Registers `tools` on `server`; each call acts as `context.client`'s credential owner. */
+export function registerTools<Client>(
+  server: McpServer,
+  context: ToolContext<Client>,
+  tools: ToolDefinition<Client>[],
+  errors: ToolErrors,
+): void {
+  for (const tool of tools) {
+    server.registerTool(
+      tool.name,
+      {
+        description: tool.description,
+        inputSchema: tool.input,
+        annotations: annotationsOf(tool),
+      },
+      (args) => runTool(tool, context, args, errors),
+    );
+  }
+}
+
+const sizeOf = (content: ToolContent[]): number => content.reduce((sum, block) => sum + block.text.length, 0);
+
+async function runTool<Client>(
+  tool: ToolDefinition<Client>,
+  context: ToolContext<Client>,
+  args: unknown,
+  errors: ToolErrors,
+) {
+  const { logger } = context;
+  const started = Date.now();
+  try {
+    const content = await tool.execute(context, args);
+    const ms = Date.now() - started;
+    const fields = { tool: tool.name, ok: true, chars: sizeOf(content), ms };
+    if (ms >= SLOW_MS) logger.warn(`tool ${tool.name} ok but slow ${ms}ms`, fields);
+    else logger.info(`tool ${tool.name} ok ${ms}ms`, fields);
+    return { content };
+  } catch (error) {
+    const kind = errors.kind(error);
+    const ms = Date.now() - started;
+    logger.info(`tool ${tool.name} failed (${kind}) ${ms}ms`, {
+      tool: tool.name,
+      ok: false,
+      error: kind,
+      ms,
+    });
+    // Errors from the API are meaningful to the model; anything else is a bug we must not leak.
+    if (errors.isReportable(error)) {
+      return { isError: true, content: [{ type: 'text' as const, text: error.message }] };
+    }
+    logger.error('tool failed unexpectedly', { tool: tool.name, error: String(error) });
+    return { isError: true, content: [{ type: 'text' as const, text: 'Internal error' }] };
+  }
+}
