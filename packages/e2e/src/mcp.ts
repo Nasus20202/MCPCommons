@@ -76,6 +76,11 @@ export class McpClient {
     return new McpClient(worker, { Authorization: `Bearer ${token}`, ...extra });
   }
 
+  /** A client of an endpoint that needs no credentials (e.g. ntfy's `/mcp/<topic>`), with optional headers. */
+  static topic(worker: RunningWorker, path: string, headers: Record<string, string> = {}): McpClient {
+    return new McpClient(worker, headers, path);
+  }
+
   rpc<T = unknown>(method: string, params?: unknown): Promise<RpcReply<T>> {
     return rpc<T>(this.#worker, this.#headers, method, params, this.#path);
   }
