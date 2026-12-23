@@ -25,6 +25,8 @@ export const jsonError = (message: string): { error: string } => ({ error: messa
  * message without importing the provider's client.
  */
 export interface ErrorKinds {
+  /** Shapes a path before it is logged, for a provider whose path carries a secret (ntfy's topic). */
+  pathOf?: (path: string) => string;
   /** An error reported by the upstream API; its message is safe to show to the user. */
   isApiError(error: unknown): boolean;
   /** Anything that stopped us getting a usable answer from the upstream API (network, redirect, bad body). */
@@ -35,9 +37,11 @@ export interface ErrorKinds {
 
 /** Turns thrown errors into JSON error responses; unexpected ones are logged and reported opaquely. */
 export function errorHandler(logger: Logger, kinds: ErrorKinds): ErrorHandler<AppEnv> {
+  const pathOf = kinds.pathOf ?? ((path: string) => path);
   return (error, c) => {
     // Messages of the turned-away cases are fixed strings, so they are safe to log: they say why a caller was refused.
-    const refused = (message: string) => logger.warn(message, { ...c.get('client'), path: c.req.path });
+    const refused = (message: string) =>
+      logger.warn(message, { ...c.get('client'), path: pathOf(c.req.path) });
     if (error instanceof HttpError) {
       if (error.status === 401) refused(`auth rejected: ${error.message}`);
       if (error.status === 413) refused('request rejected: too large');
@@ -52,7 +56,7 @@ export function errorHandler(logger: Logger, kinds: ErrorKinds): ErrorHandler<Ap
     if (kinds.isApiError(error) || kinds.isTransportError(error))
       return c.json(jsonError(error.message), 502);
 
-    logger.error('unhandled error', { path: c.req.path, error: String(error) });
+    logger.error('unhandled error', { path: pathOf(c.req.path), error: String(error) });
     return c.json(jsonError('Internal error'), 500);
   };
 }
