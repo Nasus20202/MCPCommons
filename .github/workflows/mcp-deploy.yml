@@ -23,7 +23,7 @@ on:
         type: number
         default: 10
       secret-name:
-        description: Name of the OAuth secret the Worker needs (OAUTH_SECRET, or TOKEN_SECRET for Outlook)
+        description: Name the Worker reads the OAuth secret from (OAUTH_SECRET, or TOKEN_SECRET for Outlook)
         required: true
         type: string
     secrets:
@@ -31,7 +31,7 @@ on:
         required: true
       CLOUDFLARE_ACCOUNT_ID:
         required: true
-      OAUTH_SECRET:
+      APP_SECRET:
         required: true
 
 permissions:
@@ -59,7 +59,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: ./.github/actions/setup
+      - uses: Nasus20202/MCPCommons/.github/actions/setup@1
 
       # wrangler.jsonc runs `pnpm run build` (the web app) as part of the deploy.
       - id: deploy
@@ -71,8 +71,9 @@ jobs:
           secrets: ${{ inputs.secret-name }}
           command: deploy
         env:
-          OAUTH_SECRET: ${{ secrets.OAUTH_SECRET }}
-          TOKEN_SECRET: ${{ secrets.OAUTH_SECRET }}
+          # wrangler-action reads the secret named in `secrets:` from the environment; only that one is used.
+          OAUTH_SECRET: ${{ secrets.APP_SECRET }}
+          TOKEN_SECRET: ${{ secrets.APP_SECRET }}
 
       # wrangler-action reports custom domains as "host (custom domain)", without a protocol.
       - id: url
