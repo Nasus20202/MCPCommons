@@ -33,6 +33,8 @@ export interface ErrorKinds {
   isTransportError(error: unknown): boolean;
   /** A caller asked for an API base URL this server will not talk to. */
   isNotAllowedError(error: unknown): boolean;
+  /** A caller sent something malformed that the provider can name (e.g. a Moodle app link without a token). */
+  isBadRequestError?(error: unknown): error is Error;
 }
 
 /** Turns thrown errors into JSON error responses; unexpected ones are logged and reported opaquely. */
@@ -52,6 +54,7 @@ export function errorHandler(logger: Logger, kinds: ErrorKinds): ErrorHandler<Ap
       refused(`api rejected: ${message}`);
       return c.json(jsonError(message), 400);
     }
+    if (kinds.isBadRequestError?.(error)) return c.json(jsonError(error.message), 400);
     if (error instanceof z.ZodError) return c.json(jsonError('Invalid request'), 400);
     if (kinds.isApiError(error) || kinds.isTransportError(error))
       return c.json(jsonError(error.message), 502);

@@ -10,10 +10,13 @@ import { errorHandler, type ErrorKinds, HttpError, jsonError } from './errors.ts
 class ApiError extends Error {}
 class TransportError extends Error {}
 
+class BadRequestError extends Error {}
+
 const kinds: ErrorKinds = {
   isApiError: (e): boolean => e instanceof ApiError,
   isTransportError: (e): boolean => e instanceof TransportError,
   isNotAllowedError: (e): boolean => e instanceof ApiNotAllowedError,
+  isBadRequestError: (e): e is Error => e instanceof BadRequestError,
 };
 
 const lines: string[] = [];
@@ -30,6 +33,9 @@ function app() {
   });
   a.get('/not-allowed', () => {
     throw new ApiNotAllowedError('bad host');
+  });
+  a.get('/bad-request', () => {
+    throw new BadRequestError('that link has no token');
   });
   a.get('/zod', () => {
     z.object({ a: z.string() }).parse({});
@@ -58,6 +64,12 @@ describe('errorHandler', () => {
     const res = await app().request('/not-allowed');
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: 'bad host' });
+  });
+
+  it('answers a provider bad-request error with 400 and its message', async () => {
+    const res = await app().request('/bad-request');
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'that link has no token' });
   });
 
   it('answers a ZodError with a generic 400', async () => {
