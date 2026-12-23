@@ -14,13 +14,19 @@ export function placementFrom(headers: Headers): string | undefined {
   return PLACEMENT.test(value) ? value : undefined;
 }
 
-/** Logs method, path, status, duration and who called. Never headers, query strings, bodies or topics. */
-export function requestLogger(logger: Logger): MiddlewareHandler<AppEnv> {
+/**
+ * Logs method, path, status, duration and who called. Never headers, query strings or bodies.
+ * `pathOf` shapes the path before it is logged, for a provider whose path carries a secret (ntfy's topic).
+ */
+export function requestLogger(
+  logger: Logger,
+  pathOf: (path: string) => string = (path) => path,
+): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
     const started = Date.now();
     await next();
     const { method } = c.req;
-    const path = c.req.path;
+    const path = pathOf(c.req.path);
     const status = c.res.status;
     const ms = Date.now() - started;
     // The message is what dashboards show in the list view, so it carries the essentials.

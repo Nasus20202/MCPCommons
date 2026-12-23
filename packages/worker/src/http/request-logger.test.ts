@@ -31,4 +31,18 @@ describe('requestLogger', () => {
     expect(entry).toMatchObject({ method: 'GET', path: '/ping', status: 200, ip: '203.0.113.7' });
     expect(typeof entry.ms).toBe('number');
   });
+
+  it('shapes the path before logging it, when asked', async () => {
+    const lines: string[] = [];
+    const logger = createLogger('debug', (_level, line) => lines.push(line));
+    const app = new Hono<AppEnv>()
+      .use(clientInfo(() => 'token'))
+      .use(requestLogger(logger, (path) => (path.startsWith('/mcp/') ? '/mcp/<topic>' : path)))
+      .get('/mcp/secret-topic', (c) => c.text('ok'));
+
+    await app.request('/mcp/secret-topic');
+    const entry = JSON.parse(lines.at(-1) ?? '{}') as Record<string, unknown>;
+    expect(entry.path).toBe('/mcp/<topic>');
+    expect(lines.join('\n')).not.toContain('secret-topic');
+  });
 });
