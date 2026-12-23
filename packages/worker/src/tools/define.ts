@@ -65,20 +65,23 @@ export function defineTool<Schema extends z.ZodObject, Client = unknown>(
  */
 export const MAX_RESULT_CHARS = 80_000;
 
+/** What a cut result says by default; a provider may pass its own advice in {@link limitResult}. */
+export const DEFAULT_TRUNCATION_NOTE =
+  'This result is longer than a client can usually take, so only its beginning is shown (`partial`, cut ' +
+  'mid-way). Ask for less: a smaller `limit`, a narrower date range, or a filter.';
+
 /**
  * A result longer than {@link MAX_RESULT_CHARS}, cut there, saying so and how to ask for less. The cut text sits
  * inside a JSON string, where quotes and backslashes take two characters, so it is sized to fit once escaped.
  */
-export function limitResult(text: string): string {
+export function limitResult(text: string, note: string = DEFAULT_TRUNCATION_NOTE): string {
   if (text.length <= MAX_RESULT_CHARS) return text;
   const wrap = (shown: number) =>
     JSON.stringify({
       truncated: true,
       total_chars: text.length,
       shown_chars: shown,
-      note:
-        'This result is longer than a client can usually take, so only its beginning is shown (`partial`, cut ' +
-        'mid-way). Ask for less: a smaller `limit`, a narrower date range, or a filter.',
+      note,
       partial: text.slice(0, shown),
     });
   let shown = MAX_RESULT_CHARS - 500;

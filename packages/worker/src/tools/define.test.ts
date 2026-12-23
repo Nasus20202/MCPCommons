@@ -45,4 +45,10 @@ describe('limitResult', () => {
     expect(long.startsWith(parsed.partial)).toBe(true);
     expect(parsed.note).toContain('limit');
   });
+
+  it('uses a provider note when given one', () => {
+    const long = 'x'.repeat(MAX_RESULT_CHARS + 100);
+    const parsed = JSON.parse(limitResult(long, 'Ask for less: a smaller `limit`.')) as { note: string };
+    expect(parsed.note).toBe('Ask for less: a smaller `limit`.');
+  });
 });
