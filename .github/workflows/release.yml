@@ -1,7 +1,8 @@
 name: Release
 
-# Every push to main that passes CI gets a tag: v1.<build>.0, where <build> is the run number. The moving `v1` tag
-# follows the latest release, so consumers can pin workflows to `@v1` and packages to `#semver:^1.<build>.0`.
+# Every push to main that passes CI gets a tag: v1.<next minor>.0, where the minor is one more than the latest v1
+# tag. The moving `v1` tag follows the latest release, so consumers can pin workflows to `@v1` and packages to
+# `#semver:^1.<minor>.0`.
 on:
   push:
     branches: [main]
@@ -33,9 +34,18 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Compute the version
+      - name: Compute the version from the latest tag
         id: version
-        run: echo "version=v1.${{ github.run_number }}.0" >> "$GITHUB_OUTPUT"
+        run: |
+          latest=$(git tag -l 'v1.*.*' --sort=-v:refname | head -1)
+          if [ -z "$latest" ]; then
+            next="v1.0.0"
+          else
+            IFS=. read -r _ minor _ <<< "${latest#v}"
+            next="v1.$((minor + 1)).0"
+          fi
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "version=$next" >> "$GITHUB_OUTPUT"
 
       - name: Tag the commit and publish the release
         env:
