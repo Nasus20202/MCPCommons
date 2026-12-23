@@ -18,6 +18,8 @@ export interface RegisterOptions {
   inputFor?: (tool: ToolDefinition) => ToolDefinition['input'];
   /** The annotations a client sees, when they differ per tool or server. */
   annotationsFor?: (tool: ToolDefinition) => ReturnType<typeof annotationsOf>;
+  /** Extra fields to log with every tool outcome (e.g. the tool's effect). */
+  logFields?: (tool: ToolDefinition) => Record<string, unknown>;
 }
 
 /** How the framework recognises a provider's errors, for the logs and for what the model is told. */
@@ -38,6 +40,7 @@ export function registerTools<Client>(
 ): void {
   const inputFor = options.inputFor ?? ((tool: ToolDefinition<Client>) => tool.input);
   const annotationsFor = options.annotationsFor ?? annotationsOf;
+  const logFields = options.logFields ?? (() => ({}));
   for (const tool of tools) {
     server.registerTool(
       tool.name,
@@ -46,7 +49,7 @@ export function registerTools<Client>(
         inputSchema: inputFor(tool),
         annotations: annotationsFor(tool),
       },
-      (args) => runTool(tool, context, args, errors),
+      (args) => runTool(tool, context, args, errors, logFields(tool)),
     );
   }
 }
@@ -64,13 +67,14 @@ async function runTool<Client>(
   context: ToolContext<Client>,
   args: unknown,
   errors: ToolErrors,
+  extra: Record<string, unknown> = {},
 ) {
   const { logger } = context;
   const started = Date.now();
   try {
     const content = await tool.execute(context, args);
     const ms = Date.now() - started;
-    const fields = { tool: tool.name, ok: true, chars: sizeOf(content), ms };
+    const fields = { ...extra, tool: tool.name, ok: true, chars: sizeOf(content), ms };
     if (ms >= SLOW_MS) logger.warn(`tool ${tool.name} ok but slow ${ms}ms`, fields);
     else logger.info(`tool ${tool.name} ok ${ms}ms`, fields);
     return { content };
