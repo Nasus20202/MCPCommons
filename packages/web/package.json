@@ -1,6 +1,7 @@
 {
   "name": "@mcp-commons/web",
   "version": "0.1.0",
+  "private": true,
   "type": "module",
   "description": "Shared Svelte shell for the MCP setup pages: components, styling and config snippets.",
   "exports": {

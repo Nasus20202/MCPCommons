@@ -1,6 +1,7 @@
 {
   "name": "@mcp-commons/e2e",
   "version": "0.1.0",
+  "private": true,
   "type": "module",
   "description": "Shared e2e harness for the MCP servers: workerd runner, MCP client, fake model, coding-agent drivers, browser stack.",
   "exports": {

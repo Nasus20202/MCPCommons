@@ -1,6 +1,7 @@
 {
   "name": "@mcp-commons/worker",
   "version": "0.1.0",
+  "private": true,
   "type": "module",
   "description": "Shared plumbing for stateless Cloudflare Workers MCP servers: logger, HTTP middleware, OAuth sealing, tool registry.",
   "exports": {
