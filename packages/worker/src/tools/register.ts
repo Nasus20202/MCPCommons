@@ -51,7 +51,13 @@ export function registerTools<Client>(
   }
 }
 
-const sizeOf = (content: ToolContent[]): number => content.reduce((sum, block) => sum + block.text.length, 0);
+/** How much a result weighs, to spot tools whose output is too big for a model. */
+function sizeOf(content: ToolContent[]): number {
+  return content.reduce((sum, block) => {
+    if (block.type === 'text') return sum + block.text.length;
+    return sum + (block.type === 'resource' ? block.resource.blob.length : block.data.length);
+  }, 0);
+}
 
 async function runTool<Client>(
   tool: ToolDefinition<Client>,
