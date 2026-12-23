@@ -67,9 +67,10 @@ describe('configs', () => {
     expect(oauthExamples(config).every((e) => !/Bearer|token-env/.test(e.code))).toBe(true);
   });
 
-  it('writes a prompt naming the check tool and, when custom, the API header', () => {
+  it('writes a prompt naming the check tool, the API header when custom, and any extra rule', () => {
     expect(agentPrompt(config)).toContain('list_studies');
     expect(agentPrompt(config, { apiUrl: 'https://a.test/' })).toContain('X-PG-API-URL');
     expect(agentPrompt(config)).not.toContain('X-PG-API-URL');
+    expect(agentPrompt({ ...config, extraRule: 'Ask before sending.' })).toContain('Ask before sending.');
   });
 });

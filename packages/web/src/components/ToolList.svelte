@@ -1,15 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
-  import type { ToolInfo } from '../lib/tools.ts';
+  import type { ToolBadge, ToolInfo } from '../lib/tools.ts';
   import ToolCard from './ToolCard.svelte';
 
   interface Props {
     /** Loads the tools from the server's `/api/tools`. */
     fetchTools: () => Promise<ToolInfo[]>;
+    /** Customizes each tool's badge; defaults to `read-only` / `sends` / `deletes`. */
+    badgeOf?: (tool: ToolInfo) => ToolBadge;
   }
 
-  let { fetchTools }: Props = $props();
+  let { fetchTools, badgeOf }: Props = $props();
 
   const SKELETON_COUNT = 6;
 
@@ -54,6 +56,6 @@
     </button>
   </div>
   <div class="tool-list">
-    {#each tools as tool (tool.name)}<ToolCard {tool} bind:open={open[tool.name]} />{/each}
+    {#each tools as tool (tool.name)}<ToolCard {tool} {badgeOf} bind:open={open[tool.name]} />{/each}
   </div>
 {/if}

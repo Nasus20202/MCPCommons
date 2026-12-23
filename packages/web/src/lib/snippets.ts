@@ -28,6 +28,8 @@ export interface SnippetConfig {
   apiWord: string;
   /** The sign-in page's name for the credential field, e.g. `mPG credential`. */
   signInCredential: string;
+  /** Optional extra sentence appended to the final line of the agent prompt (e.g. a confirmation rule). */
+  extraRule?: string | undefined;
 }
 
 export interface ConnectionDetails {
@@ -77,7 +79,7 @@ export function agentPrompt(
   { apiUrl, path }: { apiUrl?: string | undefined; path?: string | undefined } = {},
 ): string {
   const lines = [
-    `Set up the ${config.purpose} MCP server.`,
+    `Set up the ${config.purpose}.`,
     '',
     `1. Read the setup guide at ${llmsTxtUrl()} and follow it.`,
     `2. Add the MCP server ${mcpEndpoint(path)} to your MCP settings as "${config.name}" (remote, Streamable HTTP).`,
@@ -88,11 +90,8 @@ export function agentPrompt(
       `   My ${config.apiWord} is ${apiUrl}, not the default: send it as the ${config.apiHeader} header, or enter it on the sign-in page.`,
     );
   }
-  lines.push(
-    `4. Check the connection with ${config.checkTool}, then tell me what you can do now.`,
-    '',
-    `Never write my ${config.credentialWord} into a file that is committed to git.`,
-  );
+  const tail = `Never write my ${config.credentialWord} into a file that is committed to git.${config.extraRule ? ` ${config.extraRule}` : ''}`;
+  lines.push(`4. Check the connection with ${config.checkTool}, then tell me what you can do now.`, '', tail);
   return lines.join('\n');
 }
 
