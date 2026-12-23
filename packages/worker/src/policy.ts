@@ -14,6 +14,15 @@ export function normalizeApiUrl(raw: string): string {
   return `${raw.trim().replace(/\/+$/, '')}/`;
 }
 
+/** The origin of a URL, for an API that lives at the host's root (ntfy). */
+function originOf(raw: string): string {
+  try {
+    return new URL(raw.trim()).origin;
+  } catch {
+    return normalizeApiUrl(raw);
+  }
+}
+
 function isPublicHostname(host: string): boolean {
   const h = host.toLowerCase();
   if (!h.includes('.') || h === 'localhost' || h.startsWith('[') || IPV4.test(h)) return false;
@@ -46,9 +55,9 @@ export class ApiPolicy {
   readonly #insecure: boolean;
 
   constructor(config: ApiPolicyConfig) {
-    this.defaultUrl = normalizeApiUrl(config.apiUrl);
-    this.#label = config.label ?? 'API';
     this.#originOnly = config.originOnly ?? false;
+    this.defaultUrl = this.#originOnly ? originOf(config.apiUrl) : normalizeApiUrl(config.apiUrl);
+    this.#label = config.label ?? 'API';
     this.#insecure = config.allowInsecureApis;
     this.#allowAny = config.allowedHosts.includes(ANY_HOST);
     const hosts = config.allowedHosts.filter((h) => h !== ANY_HOST);

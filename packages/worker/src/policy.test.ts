@@ -39,8 +39,9 @@ describe('ApiPolicy', () => {
     expect(() => p.validate('not a url')).toThrow(/Invalid/);
   });
 
-  it('rejects a path and returns the origin when originOnly is set', () => {
+  it('rejects a path and keeps the origin as the default when originOnly is set', () => {
     const p = policy({ allowedHosts: ['*'], originOnly: true, label: 'ntfy server' });
+    expect(p.defaultUrl).toBe('https://api.example.test');
     expect(p.validate('https://ntfy.example.test')).toBe('https://ntfy.example.test');
     expect(() => p.validate('https://ntfy.example.test/topic')).toThrow(/just the address/);
   });
