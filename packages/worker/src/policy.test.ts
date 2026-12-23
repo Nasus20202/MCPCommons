@@ -39,6 +39,12 @@ describe('ApiPolicy', () => {
     expect(() => p.validate('not a url')).toThrow(/Invalid/);
   });
 
+  it('rejects a path and returns the origin when originOnly is set', () => {
+    const p = policy({ allowedHosts: ['*'], originOnly: true, label: 'ntfy server' });
+    expect(p.validate('https://ntfy.example.test')).toBe('https://ntfy.example.test');
+    expect(() => p.validate('https://ntfy.example.test/topic')).toThrow(/just the address/);
+  });
+
   it('permits http and private hosts only when insecure is on', () => {
     const p = policy({ allowInsecureApis: true, allowedHosts: ['*'] });
     expect(p.validate('http://localhost:8080/')).toBe('http://localhost:8080/');
