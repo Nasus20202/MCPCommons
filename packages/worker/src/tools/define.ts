@@ -3,10 +3,11 @@ import type * as z from 'zod/v4';
 import type { Logger } from '../logger.ts';
 
 /** One block of a tool result, as MCP clients receive it. */
-export interface ToolContent {
-  type: 'text';
-  text: string;
-}
+export type ToolContent =
+  | { type: 'text'; text: string }
+  | { type: 'image'; data: string; mimeType: string }
+  | { type: 'audio'; data: string; mimeType: string }
+  | { type: 'resource'; resource: { uri: string; mimeType?: string; blob: string } };
 
 /** What a tool run may use: the caller's API client and a logger already tagged with the caller. */
 export interface ToolContext<Client = unknown> {

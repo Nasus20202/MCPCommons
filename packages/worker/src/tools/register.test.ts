@@ -83,6 +83,25 @@ describe('registerTools', () => {
     expect(result).toEqual({ content: [{ type: 'text', text: '{"fine":true}' }] });
   });
 
+  it('counts the bytes of image and resource blocks too', async () => {
+    const withImage = {
+      name: 'with-image',
+      description: 'Returns text and an image.',
+      kind: Kind.Read,
+      input: z.object({}),
+      execute: () =>
+        Promise.resolve([
+          { type: 'text' as const, text: 'hi' },
+          { type: 'image' as const, data: 'AAAA', mimeType: 'image/png' },
+          { type: 'resource' as const, resource: { uri: 'x', blob: 'BB' } },
+        ]),
+    };
+    const { server, handlers } = fakeServer();
+    registerTools(server, { client: undefined, logger }, [withImage], errors);
+    const result = await handlers.get('with-image')?.({});
+    expect(result?.content).toHaveLength(3);
+  });
+
   it('reports a provider error to the model, and hides a bug', async () => {
     const { server, handlers } = fakeServer();
     registerTools(server, { client: undefined, logger }, [fails, buggy], errors);
