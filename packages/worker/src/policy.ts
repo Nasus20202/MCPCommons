@@ -40,6 +40,8 @@ export interface ApiPolicyConfig {
   label?: string;
   /** The API lives at the host's root: a path in the URL is a mistake (ntfy, whose API is `/v1/...`). */
   originOnly?: boolean;
+  /** Shapes an accepted URL, for a provider whose URLs have their own form (Moodle keeps its path, no slash). */
+  normalize?: (url: string) => string;
 }
 
 /**
@@ -50,13 +52,15 @@ export class ApiPolicy {
   readonly defaultUrl: string;
   readonly #label: string;
   readonly #originOnly: boolean;
+  readonly #normalize: (url: string) => string;
   readonly #allowedHosts: ReadonlySet<string>;
   readonly #allowAny: boolean;
   readonly #insecure: boolean;
 
   constructor(config: ApiPolicyConfig) {
     this.#originOnly = config.originOnly ?? false;
-    this.defaultUrl = this.#originOnly ? originOf(config.apiUrl) : normalizeApiUrl(config.apiUrl);
+    this.#normalize = config.normalize ?? normalizeApiUrl;
+    this.defaultUrl = this.#originOnly ? originOf(config.apiUrl) : this.#normalize(config.apiUrl);
     this.#label = config.label ?? 'API';
     this.#insecure = config.allowInsecureApis;
     this.#allowAny = config.allowedHosts.includes(ANY_HOST);
@@ -89,7 +93,7 @@ export class ApiPolicy {
     if (!(this.#allowAny || this.#allowedHosts.has(url.hostname.toLowerCase()))) {
       throw new ApiNotAllowedError(`This ${this.#label} is not allowed on this server`);
     }
-    return this.#originOnly ? url.origin : normalizeApiUrl(url.toString());
+    return this.#originOnly ? url.origin : this.#normalize(url.toString());
   }
 
   /** The API for a request: the caller's choice if given (and allowed), else the default. */

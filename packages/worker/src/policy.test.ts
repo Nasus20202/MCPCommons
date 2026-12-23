@@ -46,6 +46,16 @@ describe('ApiPolicy', () => {
     expect(() => p.validate('https://ntfy.example.test/topic')).toThrow(/just the address/);
   });
 
+  it('shapes accepted URLs with a custom normaliser, and the default with it', () => {
+    const p = policy({
+      allowedHosts: ['*'],
+      apiUrl: 'https://moodle.example.edu/2025',
+      normalize: (url) => url.replace(/\/+$/, ''),
+    });
+    expect(p.defaultUrl).toBe('https://moodle.example.edu/2025');
+    expect(p.validate('https://moodle.example.edu/2025/')).toBe('https://moodle.example.edu/2025');
+  });
+
   it('permits http and private hosts only when insecure is on', () => {
     const p = policy({ allowInsecureApis: true, allowedHosts: ['*'] });
     expect(p.validate('http://localhost:8080/')).toBe('http://localhost:8080/');
