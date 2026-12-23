@@ -1,0 +1,55 @@
+name: Release
+
+# Every push to main that passes CI gets a tag: v1.<build>.0, where <build> is the run number. The moving `v1` tag
+# follows the latest release, so consumers can pin workflows to `@v1` and packages to `#semver:^1.<build>.0`.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never tag two commits at once, and never cancel a release halfway through.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  tag:
+    name: Tag the release
+    needs: verify
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Compute the version
+        id: version
+        run: echo "version=v1.${{ github.run_number }}.0" >> "$GITHUB_OUTPUT"
+
+      - name: Tag the commit and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+            echo "Tag $VERSION already exists; nothing to do."
+            exit 0
+          fi
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git tag "$VERSION"
+          git push origin "$VERSION"
+          # The moving major tag: consumers pin workflows to @v1.
+          git tag -f v1 "$VERSION"
+          git push -f origin v1
+          gh release create "$VERSION" --generate-notes --title "$VERSION"

@@ -6,6 +6,8 @@ export interface SchemaProperty {
   description?: string;
   default?: unknown;
   enum?: unknown[];
+  /** For an array type, the type of its items. */
+  items?: SchemaProperty;
 }
 
 /** One tool as the server's `/api/tools` describes it. */
