@@ -4,9 +4,9 @@ import { resolve } from 'node:path';
 
 export interface BuildOptions {
   /** The repository root: where `node_modules/.bin` and `packages/web` live. Defaults to two levels above cwd. */
-  repoRoot?: string;
+  repoRoot?: string | undefined;
   /** Where the bundled Worker goes; defaults to `<repoRoot>/packages/e2e/.wrangler/e2e-bundle`. */
-  bundleDir?: string;
+  bundleDir?: string | undefined;
 }
 
 /** Bundles the real Worker, exactly as `wrangler deploy` would, so the tests run what ships. */
@@ -16,7 +16,7 @@ export function bundleWorker(options: BuildOptions = {}): string {
   const e2eDir = resolve(repoRoot, 'packages/e2e');
   mkdirSync(bundleDir, { recursive: true });
   execFileSync(
-    resolve(options.repoRoot, 'node_modules/.bin/wrangler'),
+    resolve(repoRoot, 'node_modules/.bin/wrangler'),
     ['deploy', '--dry-run', '--outdir', bundleDir],
     {
       cwd: e2eDir,
