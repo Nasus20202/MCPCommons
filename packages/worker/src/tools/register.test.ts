@@ -102,6 +102,15 @@ describe('registerTools', () => {
     expect(result?.content).toHaveLength(3);
   });
 
+  it('logs the fields the server asks for', async () => {
+    const { server, handlers } = fakeServer();
+    registerTools(server, { client: undefined, logger }, [ok], errors, {
+      logFields: () => ({ effect: 'read' }),
+    });
+    await handlers.get('ok')?.({});
+    expect(lines.join('\n')).toContain('"effect":"read"');
+  });
+
   it('reports a provider error to the model, and hides a bug', async () => {
     const { server, handlers } = fakeServer();
     registerTools(server, { client: undefined, logger }, [fails, buggy], errors);
