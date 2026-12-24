@@ -1,0 +1,12 @@
+{
+  "name": "@mcp-commons/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared ESLint, Prettier and TypeScript configuration for the MCP servers.",
+  "exports": {
+    "./eslint": "./eslint.js",
+    "./prettier": "./prettier.js",
+    "./tsconfig.base.json": "./tsconfig.base.json"
+  }
+}

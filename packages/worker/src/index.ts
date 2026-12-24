@@ -6,6 +6,7 @@ export * from './http/errors.ts';
 export * from './http/request-logger.ts';
 export * from './logger.ts';
 export * from './oauth/encoding.ts';
+export * from './oauth/routes.ts';
 export * from './oauth/sealer.ts';
 export * from './oauth/types.ts';
 export * from './policy.ts';

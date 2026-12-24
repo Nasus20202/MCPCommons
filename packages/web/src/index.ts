@@ -1,3 +1,4 @@
+export * from './lib/api.ts';
 export * from './lib/consent.ts';
 export * from './lib/constants.ts';
 export * from './lib/route.ts';

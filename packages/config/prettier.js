@@ -1,0 +1,8 @@
+/** Shared Prettier configuration for the MCP server repositories. */
+export default {
+  singleQuote: true,
+  printWidth: 110,
+  plugins: ['prettier-plugin-svelte', 'prettier-plugin-tailwindcss'],
+  tailwindStylesheet: './packages/web/src/app.css',
+  overrides: [{ files: '*.svelte', options: { parser: 'svelte' } }],
+};
