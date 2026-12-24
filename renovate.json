@@ -3,6 +3,13 @@
   "extends": ["github>Nasus20202/renovate"],
   "packageRules": [
     {
+      "description": "Self-references use the moving major tag. Pinning to a commit SHA creates an infinite loop: merging the pin changes the repo HEAD, invalidating the SHA.",
+      "matchPackageNames": ["Nasus20202/MCPCommons"],
+      "matchManagers": ["github-actions"],
+      "pin": false,
+      "prTitle": "Update common MCP modules to {{newVersion}}"
+    },
+    {
       "description": "The coding-agent CLIs the client tests run: one pull request a week, since they release almost daily",
       "matchPackageNames": ["@anthropic-ai/claude-code", "@openai/codex", "@opencode/cli"],
       "groupName": "coding agent CLIs",
