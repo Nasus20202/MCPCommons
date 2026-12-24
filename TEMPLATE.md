@@ -14,60 +14,94 @@ packages/
   e2e/       mock API + data, specs, scenarios
 ```
 
-Copy the scaffolding from PGMCP (`wrangler.jsonc`, `ci.yml`, `deploy.yml`, `preview.yml`, `renovate.json`,
-`eslint.config.js`, `.prettierrc.json`, `tsconfig.base.json`, `vitest.config.ts`, `AGENTS.md`, `README.md`), then
+Copy the scaffolding from PGMCP (`wrangler.jsonc`, `.github/workflows/{ci,deploy,preview}.yml`, `renovate.json`,
+`eslint.config.js`, `prettier.config.js`, `tsconfig.base.json`, `vitest.config.ts`, `AGENTS.md`, `README.md`), then
 rename the package scope and the Worker name.
 
-## 2. Pin the shared packages
+## 2. Pin the shared packages, configs, and Renovate preset
 
-```json
-{
-  "dependencies": {
-    "@mcp-commons/worker": "github:Nasus20202/MCPCommons#semver:^1.16.0&path:/packages/worker"
-  },
-  "devDependencies": {
-    "@mcp-commons/e2e": "github:Nasus20202/MCPCommons#semver:^1.16.0&path:/packages/e2e",
-    "@mcp-commons/web": "github:Nasus20202/MCPCommons#semver:^1.16.0&path:/packages/web"
+Pin each package to the latest `1.x.0` tag (replace `<latest>`):
+
+- Root `package.json` (`devDependencies`):
+  `"@mcp-commons/config": "github:Nasus20202/MCPCommons#semver:^<latest>&path:/packages/config"`
+- `packages/server/package.json` (`dependencies`):
+  `"@mcp-commons/worker": "github:Nasus20202/MCPCommons#semver:^<latest>&path:/packages/worker"`
+- `packages/web/package.json` (`dependencies`):
+  `"@mcp-commons/web": "github:Nasus20202/MCPCommons#semver:^<latest>&path:/packages/web"`
+- `packages/e2e/package.json` (`devDependencies`):
+  `"@mcp-commons/e2e": "github:Nasus20202/MCPCommons#semver:^<latest>&path:/packages/e2e"`
+
+The `&path:` suffix is required because MCPCommons is a monorepo.
+
+Wire the shared tooling configs at the repo root:
+
+- `eslint.config.js`:
+  ```js
+  import { mcpEslintConfig } from '@mcp-commons/config/eslint';
+
+  export default mcpEslintConfig({ tsconfigRootDir: import.meta.dirname });
+  ```
+- `prettier.config.js`:
+  ```js
+  export { default } from '@mcp-commons/config/prettier';
+  ```
+- `tsconfig.base.json`:
+  ```json
+  {
+    "extends": "@mcp-commons/config/tsconfig.base.json"
   }
-}
-```
+  ```
+- `renovate.json` (groups all `@mcp-commons/*` packages and reusable workflow pins into a single PR, and includes the
+  `wrangler` type-regeneration task):
+  ```json
+  {
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": ["github>Nasus20202/MCPCommons"]
+  }
+  ```
 
-The path suffix is required: the shared repo is a monorepo. Renovate tracks these through the custom manager in the
-shared preset.
+For `.github/workflows/{ci,deploy,preview}.yml`, call `Nasus20202/MCPCommons/.github/workflows/mcp-{ci,deploy,preview}.yml@<sha> # <latest>`.
+Note that `preview.yml` must grant `contents: read`, `pull-requests: write`, and `deployments: write` so the reusable
+workflow can comment on PRs and deactivate closed previews.
 
 ## 3. Server
 
 Keep in the repo: `src/<provider>/` (the API client and its types/errors), `src/tools/` (definitions, shape),
-`src/routes/` (oauth, api, mcp), `src/http/auth.ts`, `src/app.ts`, `src/config.ts`, `src/version.ts`.
+`src/routes/` (thin `oauth.ts`, `api.ts`, `mcp.ts`), `src/http/auth.ts`, `src/app.ts`, `src/config.ts`,
+`src/version.ts`.
 
-Import from `@mcp-commons/worker`:
+Import directly from `@mcp-commons/worker` (avoid 1-line re-export shims):
 
-| Need          | Import                                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Logging       | `createLogger`, `silentLogger`, `LogLevel`, `LogFields`                                                                              |
-| Middleware    | `limitBody`, `clientInfo`, `clientInfoFrom`, `mcpClientFrom`, `requestLogger`, `placementFrom`                                       |
-| Errors        | `HttpError`, `jsonError`, `errorHandler`, `ErrorKinds`                                                                               |
-| OAuth sealing | `Sealer`, `pkceChallenge`, `timingSafeEqualText`, `toBase64Url`, `fromBase64Url`, `SealKind`, `clientSeal`, `Lifetime`               |
-| Tools         | `defineTool`, `Kind`, `limitResult`, `ToolContent`, `ToolContext`, `ToolDefinition`, `registerTools`, `annotationsOf`, `toolCatalog` |
-| API policy    | `ApiPolicy`, `ApiNotAllowedError`, `normalizeApiUrl`, `ANY_HOST`                                                                     |
-| Config        | `configLoader`                                                                                                                       |
+| Need         | Import                                                                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Logging      | `createLogger`, `silentLogger`, `LogLevel`, `LogFields`                                                                                                                                                |
+| Middleware   | `limitBody`, `clientInfo`, `clientInfoFrom`, `mcpClientFrom`, `requestLogger`, `placementFrom`, `AppEnv`                                                                                               |
+| Errors       | `HttpError`, `jsonError`, `errorHandler`, `ErrorKinds`                                                                                                                                                 |
+| OAuth        | `oauthRoutes`, `OAUTH_PATHS`, `CONSENT_PATH`, `GrantError`, `ConsentRejection`, `Sealer`, `pkceChallenge`, `timingSafeEqualText`, `toBase64Url`, `fromBase64Url`, `SealKind`, `clientSeal`, `Lifetime` |
+| Tools        | `defineTool`, `Kind`, `limitResult`, `ToolContent`, `ToolContext`, `ToolDefinition`, `registerTools`, `annotationsOf`, `toolCatalog`                                                                   |
+| Results/time | `listResult`, `notFound`, `isoAt`, `isoFromNaive`                                                                                                                                                      |
+| API policy   | `ApiPolicy`, `ApiNotAllowedError`, `normalizeApiUrl`, `ANY_HOST`                                                                                                                                       |
+| Config       | `configLoader`                                                                                                                                                                                         |
 
-`Sealer` takes a `prefix` (e.g. `pg1.`, `nm1.`) and the secret; `configLoader` takes the env var names. The
-provider's own auth model (device pairing, token, site, OAuth) stays in `routes/oauth.ts` and `http/auth.ts`.
+`Sealer` takes `{ prefix, secret }` (e.g. `pg1.`, `nm1.`); subclass it if you want a typed constructor. `oauthRoutes`
+implements the full stateless OAuth 2.1 flow (metadata, registration, PKCE, `/oauth/request`, `/oauth/authorize`,
+`/oauth/token`); `routes/oauth.ts` only supplies the provider's consent validation, seal schemas, and optional custom
+token issuance or refresh rotation.
 
 ## 4. Web
 
-Keep in the repo: `src/pages/` (Home, Connect, NotFound), `src/lib/{api,session.svelte,constants,types/session}.ts`,
-the provider's step content (`TokenStep`, `SignInStep`, `QRDropzone`, `Logo`), and its `snippets.ts` exporting a
+Keep in the repo: `src/pages/` (`HomePage`, `ConnectPage`, thin `NotFoundPage`), `src/lib/{api,session.svelte,constants,types/session}.ts`,
+the provider's step content (`TokenStep` or `SignInStep`, `Logo`), and `src/lib/snippets.ts` exporting a
 `SnippetConfig`.
 
 Import from `@mcp-commons/web`:
 
 - Components: `PageLayout`, `Step`, `TokenStep`, `Tabs`, `ConnectStep`, `AgentSetup`, `ToolList`, `ToolCard`,
-  `CopyButton`, `ExampleList`
-- Lib: `constants` (`MASK`, `mcpEndpoint`, `llmsTxtUrl`), `snippets` (`SnippetConfig`, `agentPrompt`,
-  `headerExamples`, `oauthExamples`, `jsonConfig`, …), `route` (`routeOf`, `pageTitles`), `router.svelte`,
-  `consent`, `tools`
+  `CopyButton`, `ExampleList`, `NotFoundCard`, `QRDropzone`
+- Lib: `api` (`readError`, `request`, `fetchTools`, `fetchAuthorizeContext`, `submitConsent`), `constants` (`MASK`,
+  `mcpEndpoint`, `llmsTxtUrl`), `snippets` (`SnippetConfig`, `agentPrompt`, `headerExamples`, `oauthExamples`,
+  `jsonConfig`, …), `route` (`routeOf`, `pageTitles`), `router.svelte`, `consent`, `tools` (`ToolInfo`, `ToolBadge`,
+  `defaultBadge`, `toolArguments`, `toolBadge`, `summary`, `codeSegments`)
 
 `SnippetConfig` is where the provider's wording lives:
 
@@ -125,9 +159,8 @@ world.worker = await startWorker({
 });
 ```
 
-`playwright.config.ts` and the `test:browser` script need
-`NODE_OPTIONS=--experimental-strip-private-modules` so Playwright can load the shared TypeScript from
-`node_modules`.
+`test:browser` needs `NODE_OPTIONS=--experimental-strip-private-modules` so Playwright can load the shared TypeScript
+from `node_modules`.
 
 ## 6. Verify
 
@@ -139,4 +172,4 @@ pnpm test:scenarios
 E2E_CLIENTS=opencode pnpm --filter <scope>/e2e test:clients
 ```
 
-Then open a PR; the ruleset requires the six checks.
+Then open a PR; the ruleset requires the six `CI / ...` checks.
