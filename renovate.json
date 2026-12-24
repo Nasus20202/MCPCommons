@@ -3,11 +3,17 @@
   "extends": ["github>Nasus20202/renovate"],
   "packageRules": [
     {
-      "description": "Self-references use the moving major tag. Pinning to a commit SHA creates an infinite loop: merging the pin changes the repo HEAD, invalidating the SHA.",
+      "description": "Self-references in MCPCommons' own reusable workflows use the moving major tag. Pinning to a commit SHA creates an infinite loop: merging the pin changes the repo HEAD, invalidating the SHA. Scoped to these files so other repos extending this config still pin MCPCommons references.",
       "matchPackageNames": ["Nasus20202/MCPCommons"],
       "matchManagers": ["github-actions"],
+      "matchFileNames": ["/^\\.github/workflows/mcp-(ci|deploy|preview)\\.yml$/"],
       "pin": false,
       "prTitle": "Update common MCP modules to {{newVersion}}"
+    },
+    {
+      "description": "MCPCommons shared npm modules join the github actions group so they are bumped in the same PR.",
+      "matchDepNames": ["@mcp-commons/config", "@mcp-commons/e2e", "@mcp-commons/web", "@mcp-commons/worker"],
+      "groupName": "github actions"
     },
     {
       "description": "The coding-agent CLIs the client tests run: one pull request a week, since they release almost daily",
