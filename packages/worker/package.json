@@ -15,6 +15,7 @@
     "./http/errors": "./src/http/errors.ts",
     "./http/request-logger": "./src/http/request-logger.ts",
     "./oauth/encoding": "./src/oauth/encoding.ts",
+    "./oauth/routes": "./src/oauth/routes.ts",
     "./oauth/sealer": "./src/oauth/sealer.ts",
     "./oauth/types": "./src/oauth/types.ts",
     "./tools/catalog": "./src/tools/catalog.ts",

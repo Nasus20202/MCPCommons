@@ -47,7 +47,7 @@ export default defineConfig(
 
   // Tool configuration files are not part of any tsconfig, so they cannot be type-checked.
   {
-    files: ['**/*.config.{js,ts}'],
+    files: ['**/*.config.{js,ts}', 'packages/config/*.js'],
     languageOptions: { globals: globals.node },
     extends: [tseslint.configs.disableTypeChecked],
   },
