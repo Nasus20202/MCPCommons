@@ -5,7 +5,8 @@
     {
       "description": "Group all MCPCommons updates (shared packages + reusable workflows) into a single PR",
       "matchPackageNames": ["Nasus20202/MCPCommons", "/^@mcp-commons\\//"],
-      "groupName": "MCPCommons"
+      "groupName": "MCPCommons",
+      "prTitle": "Update common MCP modules to {{newVersion}}"
     },
     {
       "description": "Regenerate Cloudflare Worker types when wrangler changes",
