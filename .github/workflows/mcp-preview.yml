@@ -37,7 +37,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: Nasus20202/MCPCommons/.github/actions/setup@8b88a481b891ac8cff7c933a8bdb1c0a127a8fc3 # 1
+      - uses: Nasus20202/MCPCommons/.github/actions/setup@e12592d5466fc9e49e16a5127c2358aabf766e2c # 1
 
       # A Cloudflare Worker Preview: its own deployment of this worker, with the settings of the `previews` block in
       # wrangler.jsonc. Previews inherit no secrets from production.
@@ -90,7 +90,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: Nasus20202/MCPCommons/.github/actions/setup@8b88a481b891ac8cff7c933a8bdb1c0a127a8fc3 # 1
+      - uses: Nasus20202/MCPCommons/.github/actions/setup@e12592d5466fc9e49e16a5127c2358aabf766e2c # 1
 
       - run: pnpm exec wrangler preview delete --name "pr-$PR" --skip-confirmation
         env:
