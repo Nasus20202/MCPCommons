@@ -7,13 +7,7 @@
       "matchPackageNames": ["Nasus20202/MCPCommons"],
       "matchManagers": ["github-actions"],
       "matchFileNames": ["/^\\.github/workflows/mcp-(ci|deploy|preview)\\.yml$/"],
-      "pin": false,
-      "prTitle": "Update common MCP modules to {{newVersion}}"
-    },
-    {
-      "description": "MCPCommons shared npm modules join the github actions group so they are bumped in the same PR.",
-      "matchDepNames": ["@mcp-commons/config", "@mcp-commons/e2e", "@mcp-commons/web", "@mcp-commons/worker"],
-      "groupName": "github actions"
+      "pin": false
     },
     {
       "description": "The coding-agent CLIs the client tests run: one pull request a week, since they release almost daily",
