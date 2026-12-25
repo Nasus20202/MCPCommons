@@ -39,7 +39,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm and Node, install dependencies
-        uses: Nasus20202/MCPCommons/.github/actions/setup@60d8f263c00442fa2f2463ae39242171c2baeddb # 1
+        uses: Nasus20202/MCPCommons/.github/actions/setup@6d3b8d979c9b5b01173545ea32d4c42353cfba99 # 1
 
       - name: Lint (ESLint and Prettier)
         run: pnpm run lint
@@ -70,7 +70,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm and Node, install dependencies
-        uses: Nasus20202/MCPCommons/.github/actions/setup@60d8f263c00442fa2f2463ae39242171c2baeddb # 1
+        uses: Nasus20202/MCPCommons/.github/actions/setup@6d3b8d979c9b5b01173545ea32d4c42353cfba99 # 1
 
       - name: Find the Playwright version
         id: playwright
@@ -128,7 +128,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm and Node, install dependencies
-        uses: Nasus20202/MCPCommons/.github/actions/setup@60d8f263c00442fa2f2463ae39242171c2baeddb # 1
+        uses: Nasus20202/MCPCommons/.github/actions/setup@6d3b8d979c9b5b01173545ea32d4c42353cfba99 # 1
 
       - name: Install Claude Code
         if: matrix.client == 'claude'
@@ -177,7 +177,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm and Node, install dependencies
-        uses: Nasus20202/MCPCommons/.github/actions/setup@60d8f263c00442fa2f2463ae39242171c2baeddb # 1
+        uses: Nasus20202/MCPCommons/.github/actions/setup@6d3b8d979c9b5b01173545ea32d4c42353cfba99 # 1
 
       - name: Run the scenarios
         run: pnpm run test:scenarios
