@@ -17,5 +17,21 @@
         "executionMode": "branch"
       }
     }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "MCPCommons git dependencies with a subdirectory path (the npm manager skips them because of the &path: suffix). Lives in this preset rather than the shared Nasus20202/renovate one so that only repos extending github>Nasus20202/MCPCommons track them.",
+      "managerFilePatterns": [
+        "/(^|/)package\\.json$/"
+      ],
+      "matchStrings": [
+        "\"(?<depName>@mcp-commons/[a-z0-9-]+)\":\\s*\"github:Nasus20202/MCPCommons#semver:(?<currentValue>[^\"&]+)&path:[^\"]*\"",
+        "\"(?<depName>@mcp-commons/[a-z0-9-]+)\":\\s*\"github:Nasus20202/MCPCommons#(?<currentValue>v?[0-9.]+)&path:[^\"]*\""
+      ],
+      "datasourceTemplate": "github-tags",
+      "packageNameTemplate": "Nasus20202/MCPCommons",
+      "versioningTemplate": "semver"
+    }
   ]
 }
