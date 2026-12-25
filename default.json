@@ -16,6 +16,30 @@
         "fileFilters": ["packages/server/worker-configuration.d.ts"],
         "executionMode": "branch"
       }
+    },
+    {
+      "description": "Regenerate pnpm-lock.yaml whenever an @mcp-commons git dep update changes package.json, so the PR stays installable with --frozen-lockfile. Scoped to the custom regex manager (matchManagers compares custom.<id>, so 'custom.regex', not 'regex') so the reusable-workflow refs (github-actions manager, same packageName) are unaffected. Note: rangeStrategy is intentionally NOT set - Renovate resolves it to null for custom managers, and in-range updates only ever touch the lockfile anyway; consumers pin exact #semver: versions (see the customManager below), so every release produces a normal minor/patch update.",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["Nasus20202/MCPCommons"],
+      "postUpgradeTasks": {
+        "commands": ["pnpm install --lockfile-only --no-frozen-lockfile"],
+        "fileFilters": ["pnpm-lock.yaml"],
+        "executionMode": "branch"
+      }
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track @mcp-commons/* git dependencies with a subdirectory path (the npm manager skips them because of the &path: suffix). versioningTemplate must be npm, not semver: semver.isValid only accepts single versions and would skip the captured value as invalid-value. Consumers pin exact #semver: versions (e.g. #semver:1.80.0&path:...), because with a range like ^1.17.0 the range already resolves to the latest release and Renovate only ever proposes lockfile-only updates, which a regex-manager dep cannot reach - exact pins make every release a regular minor/patch update that this preset's postUpgradeTask then locks in.",
+      "managerFilePatterns": ["/(^|/)package\\.json$/"],
+      "matchStrings": [
+        "\"(?<depName>@mcp-commons/[a-z0-9-]+)\":\\s*\"github:Nasus20202/MCPCommons#semver:(?<currentValue>[^\"&]+)&path:[^\"]*\"",
+        "\"(?<depName>@mcp-commons/[a-z0-9-]+)\":\\s*\"github:Nasus20202/MCPCommons#(?<currentValue>v?[0-9.]+)&path:[^\"]*\""
+      ],
+      "datasourceTemplate": "github-tags",
+      "packageNameTemplate": "Nasus20202/MCPCommons",
+      "versioningTemplate": "npm"
     }
   ]
 }
