@@ -59,7 +59,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: Nasus20202/MCPCommons/.github/actions/setup@dc68a7fb0ac7b88482b52abeb1410a3f17a568c2 # 1
+      - uses: Nasus20202/MCPCommons/.github/actions/setup@f2505aaa1310b9dbf50a9dec95ab1ff83aa2f5a0 # 1
 
       # wrangler.jsonc runs `pnpm run build` (the web app) as part of the deploy.
       - id: deploy
