@@ -3,11 +3,17 @@
   "extends": ["github>Nasus20202/renovate"],
   "packageRules": [
     {
-      "description": "Self-references in MCPCommons' own reusable workflows use the moving major tag. Pinning to a commit SHA creates an infinite loop: merging the pin changes the repo HEAD, invalidating the SHA. Scoped to these files so other repos extending this config still pin MCPCommons references.",
-      "matchPackageNames": ["Nasus20202/MCPCommons"],
+      "description": "Self-references to this repo's own actions use the moving major tag (@1), never a commit SHA. release.yml tags every push to main and force-moves the major tag, so a SHA pin is invalidated by every merge: Renovate would open an automerged digest PR forever. 'pinDigests: false' (not 'pin: false', which only affects version pinning) is the option that stops helpers:pinGitHubActionDigests (from config:best-practices via the shared preset) converting @1 to a SHA. This file is only read for the MCPCommons repo itself (consumers extend github>Nasus20202/MCPCommons, which resolves to default.json), so the rule can safely apply repo-wide.",
+      "matchPackageNames": ["/^nasus20202\\/mcpcommons$/i"],
       "matchManagers": ["github-actions"],
-      "matchFileNames": ["/^\\.github/workflows/mcp-(ci|deploy|preview)\\.yml$/"],
-      "pin": false
+      "pinDigests": false
+    },
+    {
+      "description": "Failsafe for the rule above: if a self-reference ever ends up pinned to a commit SHA again (stale pull request, manual edit), never open pin/digest PRs for it - each merge moves the major tag and would re-trigger the next one endlessly. Version updates (e.g. @1 -> @2 on a new major) still work.",
+      "matchPackageNames": ["/^nasus20202\\/mcpcommons$/i"],
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["digest", "pin", "pinDigest"],
+      "enabled": false
     },
     {
       "description": "The coding-agent CLIs the client tests run: one pull request a week, since they release almost daily",
