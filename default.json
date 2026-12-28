@@ -3,10 +3,10 @@
   "extends": ["github>Nasus20202/renovate"],
   "packageRules": [
     {
-      "description": "Group all MCPCommons updates (shared packages + reusable workflows) into a single PR",
+      "description": "Group all MCPCommons updates (shared packages + reusable workflows) into a single PR; commitMessage keeps {{{commitMessagePrefix}}} so the semantic prefix (chore(deps):) is not dropped.",
       "matchPackageNames": ["Nasus20202/MCPCommons", "/^@mcp-commons\\//"],
       "groupName": "MCPCommons",
-      "commitMessage": "Update common MCP modules to {{newVersion}}"
+      "commitMessage": "{{{commitMessagePrefix}}} Update common MCP modules to {{newVersion}}"
     },
     {
       "description": "Regenerate Cloudflare Worker types when wrangler changes",
