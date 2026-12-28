@@ -2,6 +2,10 @@ name: MCP CI
 
 # Reusable CI for the MCP servers. A repo's ci.yml calls it on pull_request; deploy.yml calls it before deploying.
 # Every job name is kept stable: the branch rulesets require them as "<caller job name> / <job name>".
+# The setup action uses the $/ self-repository syntax: it resolves to this repo at the commit the caller pinned,
+# so it needs no pin of its own. The old moving @1 tag broke whenever the tagged commit's SHA happened to start
+# with the tag's digits (GitHub rejects such refs as ambiguous shortened SHAs), and ./ would resolve against the
+# caller's checked-out workspace instead of this repo. $/ requires runner >= 2.336.0 (GitHub-hosted qualify).
 on:
   workflow_call:
     inputs:
@@ -39,7 +43,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm and Node, install dependencies
-        uses: Nasus20202/MCPCommons/.github/actions/setup@1
+        uses: $/.github/actions/setup
 
       - name: Lint (ESLint and Prettier)
         run: pnpm run lint
@@ -70,7 +74,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm and Node, install dependencies
-        uses: Nasus20202/MCPCommons/.github/actions/setup@1
+        uses: $/.github/actions/setup
 
       - name: Find the Playwright version
         id: playwright
@@ -128,7 +132,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm and Node, install dependencies
-        uses: Nasus20202/MCPCommons/.github/actions/setup@1
+        uses: $/.github/actions/setup
 
       - name: Install Claude Code
         if: matrix.client == 'claude'
@@ -177,7 +181,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm and Node, install dependencies
-        uses: Nasus20202/MCPCommons/.github/actions/setup@1
+        uses: $/.github/actions/setup
 
       - name: Run the scenarios
         run: pnpm run test:scenarios

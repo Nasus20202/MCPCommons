@@ -1,6 +1,8 @@
 name: MCP Preview
 
 # Reusable Cloudflare Worker Preview for the MCP servers: one preview per PR, deleted when the PR closes.
+# The setup action uses the $/ self-repository syntax (see mcp-ci.yml): it resolves to this repo at the commit
+# the caller pinned, with no pin of its own.
 on:
   workflow_call:
     inputs:
@@ -37,7 +39,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: Nasus20202/MCPCommons/.github/actions/setup@1
+      - uses: $/.github/actions/setup
 
       # A Cloudflare Worker Preview: its own deployment of this worker, with the settings of the `previews` block in
       # wrangler.jsonc. Previews inherit no secrets from production.
@@ -90,7 +92,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: Nasus20202/MCPCommons/.github/actions/setup@1
+      - uses: $/.github/actions/setup
 
       - run: pnpm exec wrangler preview delete --name "pr-$PR" --skip-confirmation
         env:
