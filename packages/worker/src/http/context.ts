@@ -6,6 +6,8 @@ export interface ClientInfo {
   tokenId?: string | undefined;
   /** The `User-Agent` header, sanitized and truncated (see `label`). Says which software called. */
   userAgent?: string | undefined;
+  /** Short random id for this request, to correlate log lines across a single call. */
+  traceId?: string | undefined;
 }
 
 /** Hono environment shared by all routes. */

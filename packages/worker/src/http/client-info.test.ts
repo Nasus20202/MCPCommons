@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { clientInfoFrom, mcpClientFrom, tokenFingerprint } from './client-info.ts';
+import {
+  clientInfoFrom,
+  mcpClientFrom,
+  mcpMethodsFrom,
+  newTraceId,
+  tokenFingerprint,
+} from './client-info.ts';
 
 const tokenFrom = (headers: Headers) => headers.get('Authorization')?.replace(/^Bearer /, '') ?? '';
 
@@ -28,9 +34,20 @@ describe('clientInfoFrom', () => {
     expect(info.userAgent).toBe('agent/1.0');
   });
 
-  it('leaves out what is missing', async () => {
+  it('leaves out what is missing but always sets a trace id', async () => {
     const info = await clientInfoFrom(new Headers(), tokenFrom);
-    expect(info).toEqual({ ip: undefined, tokenId: undefined, userAgent: undefined });
+    expect(info.ip).toBeUndefined();
+    expect(info.tokenId).toBeUndefined();
+    expect(info.userAgent).toBeUndefined();
+    expect(info.traceId).toMatch(/^[0-9a-f]{8}$/);
+  });
+});
+
+describe('newTraceId', () => {
+  it('is short, random and hex', () => {
+    const one = newTraceId();
+    expect(one).toMatch(/^[0-9a-f]{8}$/);
+    expect(newTraceId()).not.toBe(one);
   });
 });
 
@@ -53,5 +70,29 @@ describe('mcpClientFrom', () => {
     expect(mcpClientFrom({ method: 'tools/list' })).toBeUndefined();
     expect(mcpClientFrom(null)).toBeUndefined();
     expect(mcpClientFrom('text')).toBeUndefined();
+  });
+});
+
+describe('mcpMethodsFrom', () => {
+  it('reads method names from a single request', () => {
+    expect(mcpMethodsFrom({ jsonrpc: '2.0', id: 1, method: 'tools/list' })).toEqual(['tools/list']);
+    expect(mcpMethodsFrom({ jsonrpc: '2.0', id: 2, method: 'tools/call' })).toEqual(['tools/call']);
+  });
+
+  it('reads method names from a batched request', () => {
+    const batch = [
+      { jsonrpc: '2.0', id: 1, method: 'initialize' },
+      { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+      { jsonrpc: '2.0', id: 3, method: 'tools/call' },
+    ];
+    expect(mcpMethodsFrom(batch)).toEqual(['initialize', 'tools/list', 'tools/call']);
+  });
+
+  it('skips non-request entries and empty methods', () => {
+    expect(mcpMethodsFrom(null)).toEqual([]);
+    expect(mcpMethodsFrom('text')).toEqual([]);
+    expect(mcpMethodsFrom({ jsonrpc: '2.0', id: 1 })).toEqual([]);
+    expect(mcpMethodsFrom({ method: '' })).toEqual([]);
+    expect(mcpMethodsFrom([{ method: 'ping' }, null, { method: 42 }])).toEqual(['ping']);
   });
 });

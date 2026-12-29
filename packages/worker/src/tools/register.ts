@@ -5,6 +5,18 @@ import type { ToolContent, ToolContext, ToolDefinition } from './define.ts';
 /** A tool call slower than this is logged as a warning. */
 const SLOW_MS = 5000;
 
+/** The most argument keys logged per tool call, to keep log lines short. */
+const MAX_ARG_KEYS = 10;
+
+/**
+ * The argument keys a tool was called with, as a compact summary for logs.
+ * Only keys are logged, never values: argument values can carry personal data.
+ */
+function argKeysOf(args: unknown): string[] {
+  if (typeof args !== 'object' || args === null || Array.isArray(args)) return [];
+  return Object.keys(args).slice(0, MAX_ARG_KEYS);
+}
+
 export const annotationsOf = (tool: ToolDefinition) => ({
   readOnlyHint: tool.kind.readOnly,
   destructiveHint: tool.kind.destructive,
@@ -71,27 +83,31 @@ async function runTool<Client>(
 ) {
   const { logger } = context;
   const started = Date.now();
+  const argKeys = argKeysOf(args);
+  logger.debug(`[tool] ${tool.name} called`, { tool: tool.name, args: argKeys });
   try {
     const content = await tool.execute(context, args);
     const ms = Date.now() - started;
-    const fields = { ...extra, tool: tool.name, ok: true, chars: sizeOf(content), ms };
-    if (ms >= SLOW_MS) logger.warn(`tool ${tool.name} ok but slow ${ms}ms`, fields);
-    else logger.info(`tool ${tool.name} ok ${ms}ms`, fields);
+    const fields = { ...extra, tool: tool.name, ok: true, chars: sizeOf(content), ms, args: argKeys };
+    if (ms >= SLOW_MS) logger.warn(`[tool] ${tool.name} ok but slow ${ms}ms`, fields);
+    else logger.info(`[tool] ${tool.name} ok ${ms}ms`, fields);
     return { content };
   } catch (error) {
     const kind = errors.kind(error);
     const ms = Date.now() - started;
-    logger.info(`tool ${tool.name} failed (${kind}) ${ms}ms`, {
+    logger.warn(`[tool] ${tool.name} failed (${kind}) ${ms}ms`, {
+      ...extra,
       tool: tool.name,
       ok: false,
       error: kind,
       ms,
+      args: argKeys,
     });
     // Errors from the API are meaningful to the model; anything else is a bug we must not leak.
     if (errors.isReportable(error)) {
       return { isError: true, content: [{ type: 'text' as const, text: error.message }] };
     }
-    logger.error('tool failed unexpectedly', { tool: tool.name, error: String(error) });
+    logger.error('[tool] failed unexpectedly', { tool: tool.name, error: String(error) });
     return { isError: true, content: [{ type: 'text' as const, text: 'Internal error' }] };
   }
 }

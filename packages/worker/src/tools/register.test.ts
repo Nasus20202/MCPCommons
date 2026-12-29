@@ -111,6 +111,17 @@ describe('registerTools', () => {
     expect(lines.join('\n')).toContain('"effect":"read"');
   });
 
+  it('logs argument keys, never values', async () => {
+    lines.length = 0;
+    const { server, handlers } = fakeServer();
+    registerTools(server, { client: undefined, logger }, [ok], errors);
+    await handlers.get('ok')?.({ courseId: 123, secret: 'do-not-log' });
+    const logged = lines.join('\n');
+    expect(logged).toContain('"args":["courseId","secret"]');
+    expect(logged).not.toContain('do-not-log');
+    expect(logged).not.toContain('123');
+  });
+
   it('reports a provider error to the model, and hides a bug', async () => {
     const { server, handlers } = fakeServer();
     registerTools(server, { client: undefined, logger }, [fails, buggy], errors);
@@ -123,6 +134,6 @@ describe('registerTools', () => {
       isError: true,
       content: [{ type: 'text', text: 'Internal error' }],
     });
-    expect(lines.join('\n')).toContain('tool failed unexpectedly');
+    expect(lines.join('\n')).toContain('[tool] failed unexpectedly');
   });
 });
