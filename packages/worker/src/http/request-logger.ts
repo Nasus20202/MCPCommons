@@ -30,7 +30,8 @@ export function requestLogger(
     const status = c.res.status;
     const ms = Date.now() - started;
     // The message is what dashboards show in the list view, so it carries the essentials.
-    logger.info(`${method} ${path} ${status} ${ms}ms`, {
+    // The `[http]` prefix makes these lines filterable in Cloudflare's dashboard.
+    logger.info(`[http] ${method} ${path} ${status} ${ms}ms`, {
       ...c.get('client'),
       method,
       path,
