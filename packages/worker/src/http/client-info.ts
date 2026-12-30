@@ -13,6 +13,13 @@ const MAX_LABEL_LENGTH = 200;
 export const CLIENT_IP_HEADER = 'CF-Connecting-IP';
 
 /**
+ * Cloudflare sets this header itself on every request: a unique id like `8f7b3c2d1e4f5a6b-LHR` (hash +
+ * datacenter). Like `CF-Connecting-IP`, it overwrites any caller-sent value, so it can be trusted on
+ * Workers. Using it as the trace id lets logs be correlated with Cloudflare's own dashboard.
+ */
+export const CF_RAY_HEADER = 'CF-RAY';
+
+/**
  * A short, stable identifier for a token, for correlating log lines. It is a truncated SHA-256: tokens are
  * long random strings, so this can neither be reversed nor used to guess the token. 48 bits is plenty to
  * tell users apart in logs.
@@ -24,7 +31,10 @@ export async function tokenFingerprint(token: string): Promise<string> {
   ).join('');
 }
 
-/** A short random id for one request, to correlate its log lines. Not derived from anything the caller sends. */
+/**
+ * A short random id for one request, used as the trace id when `CF-RAY` is absent (local dev, tests).
+ * Not derived from anything the caller sends.
+ */
 export function newTraceId(): string {
   const bytes = new Uint8Array(TRACE_ID_BYTES);
   crypto.getRandomValues(bytes);
@@ -99,6 +109,7 @@ export async function clientInfoFrom(
   const token = tokenFrom(headers);
   const tokenId = token ? await tokenFingerprint(token) : undefined;
   const userAgent = label(headers.get('User-Agent'));
-  const traceId = newTraceId();
+  // CF-RAY is Cloudflare's own request id; fall back to a random id in local dev where it is absent.
+  const traceId = label(headers.get(CF_RAY_HEADER)) ?? newTraceId();
   return { ip, tokenId, userAgent, traceId };
 }

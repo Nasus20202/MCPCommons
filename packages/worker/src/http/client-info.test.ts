@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  CF_RAY_HEADER,
   clientInfoFrom,
   mcpClientFrom,
   mcpMethodsFrom,
@@ -34,7 +35,12 @@ describe('clientInfoFrom', () => {
     expect(info.userAgent).toBe('agent/1.0');
   });
 
-  it('leaves out what is missing but always sets a trace id', async () => {
+  it('uses CF-RAY as the trace id when present', async () => {
+    const info = await clientInfoFrom(new Headers({ [CF_RAY_HEADER]: '8f7b3c2d1e4f5a6b-LHR' }), tokenFrom);
+    expect(info.traceId).toBe('8f7b3c2d1e4f5a6b-LHR');
+  });
+
+  it('falls back to a random trace id when CF-RAY is absent (local dev)', async () => {
     const info = await clientInfoFrom(new Headers(), tokenFrom);
     expect(info.ip).toBeUndefined();
     expect(info.tokenId).toBeUndefined();
